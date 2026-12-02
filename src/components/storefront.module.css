@@ -234,7 +234,7 @@
   background: #d2b47f;
 }
 .store-button-dark {
-  color: white;
+  color: white !important;
   background: var(--sf-ink);
   width: 100%;
 }
