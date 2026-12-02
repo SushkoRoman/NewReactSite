@@ -3,13 +3,10 @@ import ReactDOM from "react-dom/client";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "./global.css";
 
-import {
-  StorefrontShell,
-  StoreHero,
-  StoreFeatures,
-  StoreCatalog,
-  StoreInspiration,
-} from "./components/storefront";
+import StorefrontShell from "./layouts/StorefrontShell";
+import HomePage from "./pages/HomePage/HomePage";
+import InspirationPage from "./pages/InspirationPage/InspirationPage";
+import { StoreCatalog } from "./components/storefront";
 import ProfilePage from "./pages/ProfilePage";
 import LoginPage from "./pages/LoginPage";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
@@ -22,9 +19,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
           path="/"
           element={
             <StorefrontShell>
-              <StoreHero />
-              <StoreFeatures />
-              <StoreCatalog />
+              <HomePage />
             </StorefrontShell>
           }
         />
@@ -32,7 +27,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
           path="/inspiration"
           element={
             <StorefrontShell>
-              <StoreInspiration />
+              <InspirationPage />
             </StorefrontShell>
           }
         />

@@ -6,7 +6,11 @@ import React, {
   useMemo,
   useState,
 } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useProducts, useAuth } from "../hooks";
+import axios from "axios";
+import CategoryFilter from "./CategoryFilter/CategoryFilter";
+import ProductCard from "./ProductCard/ProductCard";
 
 const products = [
   {
@@ -59,457 +63,31 @@ const products = [
   },
 ];
 
-const StoreContext = createContext(null);
+import {
+  StoreContext,
+  useStorefront,
+  default as StorefrontShell,
+} from "../layouts/StorefrontShell";
 
-export function useStorefront() {
-  const value = useContext(StoreContext);
-  if (!value) {
-    throw new Error("Storefront components must be inside StorefrontShell");
-  }
-  return value;
-}
-
-export function StorefrontShell({ children }) {
-  const [cart, setCart] = useState([]);
-  const [cartReady, setCartReady] = useState(false);
-  const [cartOpen, setCartOpen] = useState(false);
-  const [checkout, setCheckout] = useState(false);
-  const [orderPlaced, setOrderPlaced] = useState(false);
-  const [orderTotal, setOrderTotal] = useState(0);
-  const location = useLocation();
-
-  useEffect(() => {
-    const savedCart = window.localStorage.getItem("superFurnCart");
-    if (savedCart) {
-      try {
-        setCart(JSON.parse(savedCart));
-      } catch {
-        window.localStorage.removeItem("superFurnCart");
-      }
-    }
-    setCartReady(true);
-  }, []);
-
-  useEffect(() => {
-    if (cartReady) {
-      window.localStorage.setItem("superFurnCart", JSON.stringify(cart));
-    }
-  }, [cart, cartReady]);
-
-  useEffect(() => {
-    setCartOpen(false);
-    setCheckout(false);
-    setOrderPlaced(false);
-  }, [location.pathname]);
-
-  const value = useMemo(
-    () => ({
-      cart,
-      addToCart: (product) =>
-        setCart((current) =>
-          current.some((item) => item.id === product.id)
-            ? current
-            : [...current, product],
-        ),
-      removeFromCart: (id) =>
-        setCart((current) => current.filter((item) => item.id !== id)),
-      openCart: () => {
-        setOrderPlaced(false);
-        setCartOpen(true);
-      },
-    }),
-    [cart],
-  );
-
-  const total = cart.reduce((sum, item) => sum + item.price, 0);
-
-  function submitOrder(event) {
-    event.preventDefault();
-    setOrderTotal(total);
-    setCart([]);
-    setCheckout(false);
-    setOrderPlaced(true);
-  }
-
-  return (
-    <StoreContext.Provider value={value}>
-      <div className={styles.storefront}>
-        <StoreHeader />
-        <main>{children}</main>
-        <StoreFooter />
-
-        {cartOpen && (
-          <div
-            style={{
-              position: "fixed",
-              inset: 0,
-              zIndex: 100,
-              background: "rgba(0,0,0,0.5)",
-              display: "flex",
-              justifyContent: "flex-end",
-            }}
-            onClick={() => {
-              setCartOpen(false);
-              setCheckout(false);
-            }}
-          >
-            <div
-              style={{
-                width: "420px",
-                maxWidth: "100%",
-                background: "#fff",
-                height: "100%",
-                padding: "24px",
-                display: "flex",
-                flexDirection: "column",
-                boxSizing: "border-box",
-                overflowY: "auto",
-              }}
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "center",
-                  marginBottom: "20px",
-                }}
-              >
-                <h2
-                  style={{ fontSize: "20px", margin: 0, fontFamily: "serif" }}
-                >
-                  {checkout
-                    ? "Оформлення замовлення"
-                    : orderPlaced
-                      ? "Замовлення"
-                      : "Ваш кошик"}
-                </h2>
-                <button
-                  style={{
-                    background: "none",
-                    border: "none",
-                    fontSize: "20px",
-                    cursor: "pointer",
-                  }}
-                  onClick={() => {
-                    setCartOpen(false);
-                    setOrderPlaced(false);
-                  }}
-                >
-                  ×
-                </button>
-              </div>
-
-              {orderPlaced ? (
-                <div style={{ textAlign: "center", marginTop: "40px" }}>
-                  <span
-                    style={{
-                      fontSize: "48px",
-                      color: "#2e7d32",
-                      display: "block",
-                      marginBottom: "16px",
-                    }}
-                  >
-                    ✓
-                  </span>
-                  <h3>Дякуємо за замовлення</h3>
-                  <p>До сплати: {formatPrice(orderTotal)}</p>
-                  <button
-                    className={`${styles["store-button"]} ${styles["store-button-dark"]}`}
-                    type="button"
-                    onClick={() => {
-                      setCartOpen(false);
-                      setOrderPlaced(false);
-                    }}
-                  >
-                    Продовжити покупки
-                  </button>
-                </div>
-              ) : checkout ? (
-                <form
-                  className={styles["store-checkout"]}
-                  onSubmit={submitOrder}
-                >
-                  <label>
-                    Ім'я та Прізвище
-                    <input name="name" autoComplete="name" required />
-                  </label>
-                  <label>
-                    Номер телефону
-                    <input
-                      name="phone"
-                      type="tel"
-                      autoComplete="tel"
-                      required
-                    />
-                  </label>
-                  <label>
-                    Місто та відділення НП / Адреса
-                    <input
-                      name="address"
-                      autoComplete="street-address"
-                      required
-                    />
-                  </label>
-                  <div className={styles["checkout-total"]}>
-                    <span>Разом</span>
-                    <strong>{formatPrice(total)}</strong>
-                  </div>
-                  <p className={styles["checkout-note"]}>
-                    Оплата при отриманні
-                  </p>
-                  <button
-                    className={`${styles["store-button"]} ${styles["store-button-dark"]}`}
-                    type="submit"
-                  >
-                    Підтвердити замовлення
-                  </button>
-                  <button
-                    className={styles["text-button"]}
-                    type="button"
-                    onClick={() => setCheckout(false)}
-                  >
-                    Повернутися до кошика
-                  </button>
-                </form>
-              ) : cart.length === 0 ? (
-                <div style={{ textAlign: "center", marginTop: "40px" }}>
-                  <p style={{ color: "#666" }}>Кошик порожній</p>
-                  <button
-                    className={`${styles["store-button"]} ${styles["store-button-dark"]}`}
-                    type="button"
-                    onClick={() => setCartOpen(false)}
-                  >
-                    Продовжити покупки
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <div
-                    style={{
-                      flex: 1,
-                      overflowY: "auto",
-                      display: "flex",
-                      flexDirection: "column",
-                      gap: "12px",
-                    }}
-                  >
-                    {cart.map((item) => (
-                      <div
-                        key={item.id}
-                        style={{
-                          display: "flex",
-                          gap: "12px",
-                          borderBottom: "1px solid #eee",
-                          paddingBottom: "12px",
-                        }}
-                      >
-                        <img
-                          src={item.image}
-                          alt={item.title}
-                          style={{
-                            width: "60px",
-                            height: "60px",
-                            objectFit: "cover",
-                            borderRadius: "4px",
-                          }}
-                        />
-                        <div style={{ flex: 1 }}>
-                          <h3 style={{ fontSize: "14px", margin: "0 0 4px 0" }}>
-                            {item.title}
-                          </h3>
-                          <p
-                            style={{
-                              fontSize: "13px",
-                              color: "#666",
-                              margin: "0 0 8px 0",
-                            }}
-                          >
-                            {formatPrice(item.price)}
-                          </p>
-                          <button
-                            style={{
-                              background: "none",
-                              border: "none",
-                              color: "#d9534f",
-                              fontSize: "12px",
-                              cursor: "pointer",
-                              padding: 0,
-                            }}
-                            type="button"
-                            onClick={() => value.removeFromCart(item.id)}
-                          >
-                            Видалити
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                  <div
-                    style={{
-                      borderTop: "1px solid #eee",
-                      paddingTop: "16px",
-                      marginTop: "16px",
-                    }}
-                  >
-                    <div
-                      style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        marginBottom: "16px",
-                        fontSize: "16px",
-                      }}
-                    >
-                      <span>Разом:</span>
-                      <strong>{formatPrice(total)}</strong>
-                    </div>
-                    <button
-                      className={`${styles["store-button"]} ${styles["store-button-dark"]}`}
-                      type="button"
-                      onClick={() => setCheckout(true)}
-                    >
-                      Оформити замовлення
-                    </button>
-                  </div>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-    </StoreContext.Provider>
-  );
-}
-
-function StoreHeader() {
-  const { cart, openCart } = useStorefront();
-  const { pathname } = useLocation();
-  const isHome = pathname === "/";
-  const savedUser = localStorage.getItem("superFurnUser") || "Роман Сушко";
-
-  return (
-    <header className={styles["store-header"]}>
-      <div className={styles["store-header-inner"]}>
-        <Link
-          className={styles["store-logo"]}
-          to="/"
-          aria-label="SuperFurn — Головна"
-        >
-          <span className={styles["store-logo-mark"]}>S</span>
-          <span>
-            Super<span className={styles["logo-gold"]}>Furn</span>
-          </span>
-        </Link>
-         <nav className={styles["store-nav"]} aria-label="Основна навігація">
-        <Link className={pathname === "/" ? styles.active : ""} to="/">
-          Головна
-        </Link>
-        <Link className={pathname === "/catalog" ? styles.active : ""} to="/catalog">
-          Каталог
-        </Link>
-        <Link
-          className={pathname === "/inspiration" ? styles.active : ""}
-          to="/inspiration"
-        >
-          Ідеї для дому
-        </Link>
-        <Link to={isHome ? "#contacts" : "/#contacts"}>Контакти</Link>
-      </nav>
-        <div className={styles["store-header-actions"]}>
-          <button
-            className={styles["store-cart-trigger"]}
-            type="button"
-            onClick={openCart}
-            aria-label={`Ваш кошик, ${cart.length} товарів`}
-          >
-            Кошик <span>{cart.length}</span>
-          </button>
-          <Link className={styles["store-account"]} to="/profile">
-            {savedUser}
-          </Link>
-        </div>
-      </div>
-    </header>
-  );
-}
-
-function StoreFooter() {
-  return (
-    <footer className={styles["store-footer"]} id="contacts">
-      <div className={styles["store-footer-inner"]}>
-        <div>
-          <h2>SuperFurn</h2>
-          <p>Твій комфорт в наших руках.</p>
-        </div>
-        <div>
-          <h3>Контакти</h3>
-          <p>+38 (099) 123-45-67</p>
-          <p>romansushko17@gmail.com</p>
-        </div>
-        <div>
-          <h3>Адреса</h3>
-          <p>Болехівці, Дрогобицький район, Львівська область</p>
-        </div>
-      </div>
-      <div className={styles["store-footer-bottom"]}>SuperFurn</div>
-    </footer>
-  );
-}
-
-export function StoreHero() {
-  return (
-    <section className={styles["store-hero"]} id="hero">
-      <img
-        className={styles["store-hero-image"]}
-        src="https://images.unsplash.com/photo-1493663284031-b7e3aefcae8e?w=2000&q=90"
-        alt=""
-      />
-      <div className={styles["store-hero-shade"]} />
-      <div className={styles["store-hero-content"]}>
-        <p className={styles["store-eyebrow"]}>SuperFurn</p>
-        <h1>
-          Твій дім —<br />
-          твої правила
-        </h1>
-        <p className={styles["store-hero-copy"]}>
-          Нова колекція меблів 2026. Естетика, комфорт та натуральні матеріали.
-        </p>
-        <Link
-          className={`${styles["store-button"]} ${styles["store-button-gold"]}`}
-          to="catalog"
-        >
-          Переглянути каталог <span aria-hidden="true">↗</span>
-        </Link>
-      </div>
-      <span className={styles["hero-side-note"]}>2026 · HOME COLLECTION</span>
-    </section>
-  );
-}
-
-export function StoreFeatures() {
-  return (
-    <section className={styles["store-features"]} aria-label="Переваги">
-      <div>
-        <span>01</span>
-        <h2>Швидка доставка</h2>
-        <p>Доставимо за 24 години</p>
-      </div>
-      <div>
-        <span>02</span>
-        <h2>Преміум якість</h2>
-        <p>Натуральне дерево та сталь</p>
-      </div>
-      <div>
-        <span>03</span>
-        <h2>Підтримка 24/7</h2>
-        <p>Завжди на зв'язку</p>
-      </div>
-    </section>
-  );
-}
+export {
+  default as StorefrontShell,
+  useStorefront,
+  StoreContext,
+} from "../layouts/StorefrontShell";
+export { default as Header, default as StoreHeader } from "./Header/Header";
+export { default as Footer, default as StoreFooter } from "./Footer/Footer";
+export {
+  default as HeroBanner,
+  default as StoreHero,
+} from "./HeroBanner/HeroBanner";
+export {
+  default as FeaturesSection,
+  default as StoreFeatures,
+} from "./FeaturesSection/FeaturesSection";
 
 export function StoreCatalog() {
   const { cart, addToCart, openCart } = useStorefront();
+  const { products: fetchedProducts, loading, error } = useProducts();
   const [category, setCategory] = useState("Усі меблі");
   const categories = [
     "Усі меблі",
@@ -519,10 +97,11 @@ export function StoreCatalog() {
     "Спальня",
     "Декор",
   ];
+  const itemsList = fetchedProducts.length > 0 ? fetchedProducts : products;
   const filteredProducts =
     category === "Усі меблі"
-      ? products
-      : products.filter((product) => product.category === category);
+      ? itemsList
+      : itemsList.filter((product) => product.category === category);
 
   return (
     <section className={styles["store-catalog"]} id="catalog">
@@ -536,45 +115,34 @@ export function StoreCatalog() {
           Знайти своє натхнення <span aria-hidden="true">↗</span>
         </Link>
       </div>
-      <div className={styles["catalog-filters"]} role="group">
-        {categories.map((item) => (
-          <button
-            className={category === item ? styles.selected : ""}
-            key={item}
-            type="button"
-            onClick={() => setCategory(item)}
-          >
-            {item}
-          </button>
-        ))}
-      </div>
+      <CategoryFilter
+        categories={categories}
+        selectedCategory={category}
+        onSelectCategory={setCategory}
+      />
+      {loading && (
+        <p style={{ textAlign: "center", padding: "20px", color: "#666" }}>
+          Завантаження каталогу...
+        </p>
+      )}
+      {error && (
+        <p style={{ textAlign: "center", padding: "20px", color: "#e74c3c" }}>
+          {error}
+        </p>
+      )}
       <div className={styles["store-products"]}>
         {filteredProducts.map((product) => {
           const inCart = cart.some((item) => item.id === product.id);
           return (
-            <article className={styles["store-product"]} key={product.id}>
-              <div className={styles["product-image-wrap"]}>
-                <img src={product.image} alt={product.title} loading="lazy" />
-                <span className={styles["product-category"]}>
-                  {product.category}
-                </span>
-              </div>
-              <div className={styles["product-info"]}>
-                <div>
-                  <h3>{product.title}</h3>
-                  <p>{formatPrice(product.price)}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    addToCart(product);
-                    openCart();
-                  }}
-                >
-                  {inCart ? "У кошику" : "+"}
-                </button>
-              </div>
-            </article>
+            <ProductCard
+              key={product.id}
+              product={product}
+              inCart={inCart}
+              onAddToCart={(p) => {
+                addToCart(p);
+                openCart();
+              }}
+            />
           );
         })}
       </div>
@@ -655,8 +223,10 @@ const paymentMethods = [
 ];
 
 export function StoreProfile() {
-  const email = "romansushko17@gmail.com";
-  const displayName = "Роман Сушко";
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const email = user || "romansushko17@gmail.com";
+  const displayName = user ? user.split("@")[0] : "Роман Сушко";
   const storageKey = `superFurnProfile:${email}`;
 
   const [settings, setSettings] = useState(() => {
@@ -679,6 +249,7 @@ export function StoreProfile() {
 
   function save(event) {
     event.preventDefault();
+
     window.localStorage.setItem(storageKey, JSON.stringify(settings));
     setSaved(true);
   }
@@ -745,8 +316,8 @@ export function StoreProfile() {
           <button
             type="button"
             onClick={() => {
-              localStorage.removeItem("superFurnUser");
-              window.location.href = "/";
+              logout();
+              navigate("/");
             }}
             style={{
               display: "block",
@@ -911,6 +482,7 @@ export function StoreProfile() {
             </p>
             <button
               type="submit"
+              disabled={false}
               style={{
                 padding: "10px 20px",
                 background: "#1c272e",

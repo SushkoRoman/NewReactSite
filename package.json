@@ -8,16 +8,16 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest",
-    "prepare": "husky"
+    "prepare": "husky",
+    "server": "json-server db.json --port 3001"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
     "@tabler/icons-react": "3.44.0",
+    "axios": "^1.21.0",
     "clsx": "^2.1.1",
-    "husky": "^9.1.7",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-router": "8.1.0",
     "react-router-dom": "^7.18.5",
     "tailwind-merge": "^3.5.0"
   },
@@ -32,6 +32,8 @@
     "eslint": "^10.12.0",
     "eslint-plugin-react": "^7.37.5",
     "globals": "^17.13.0",
+    "husky": "^9.1.7",
+    "json-server": "^1.0.0-beta.15",
     "prettier": "^3.9.9",
     "tailwindcss": "^4.2.4",
     "typescript-eslint": "^8.71.0",

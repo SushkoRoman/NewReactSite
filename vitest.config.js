@@ -1,12 +1,10 @@
 import path from "node:path";
-
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   resolve: {
     alias: {
-      "@": path.resolve(__dirname, "./app"),
-      "@shared": path.resolve(__dirname, "./shared"),
+      "@": path.resolve(__dirname, "./src"),
     },
   },
   test: {
@@ -14,7 +12,6 @@ export default defineConfig({
       "**/node_modules/**",
       "**/.git/**",
       "**/dist/**",
-      "**/.react-router/**",
     ],
   },
 });

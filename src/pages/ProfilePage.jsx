@@ -1,5 +1,6 @@
 import React from "react";
-import { StorefrontShell, StoreProfile } from "../components/storefront";
+import StorefrontShell from "../layouts/StorefrontShell";
+import { StoreProfile } from "../components/storefront";
 
 export default function ProfilePage() {
   return (
