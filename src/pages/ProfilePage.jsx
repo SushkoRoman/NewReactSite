@@ -1,10 +1,11 @@
 import React from "react";
-import { StorefrontShell, StoreProfile } from "../components/storefront";
+import StorefrontShell from "../layouts/StorefrontShell";
+import ProfileSection from "../components/ProfileSection/ProfileSection";
 
 export default function ProfilePage() {
   return (
     <StorefrontShell>
-      <StoreProfile />
+      <ProfileSection />
     </StorefrontShell>
   );
 }

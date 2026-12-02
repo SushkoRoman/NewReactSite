@@ -1,13 +1,23 @@
-import React from "react";
-import { Link, useNavigate } from "react-router";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { login, register, error, loading } = useAuth();
+  const [isRegister, setIsRegister] = useState(false);
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-  const handleLogin = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-
-    navigate("/profile");
+    const ok = isRegister
+      ? await register(email, password, name)
+      : await login(email, password);
+    if (ok) {
+      navigate("/profile");
+    }
   };
 
   return (
@@ -45,13 +55,43 @@ export default function LoginPage() {
         <h1
           style={{ fontSize: "24px", marginBottom: "24px", color: "#1e272e" }}
         >
-          Вхід в акаунт
+          {isRegister ? "Реєстрація" : "Вхід в акаунт"}
         </h1>
 
         <form
-          onSubmit={handleLogin}
+          onSubmit={handleSubmit}
           style={{ display: "flex", flexDirection: "column", gap: "16px" }}
         >
+          {isRegister && (
+            <label
+              style={{
+                display: "flex",
+                flexDirection: "column",
+                gap: "8px",
+                fontSize: "14px",
+                color: "#666",
+              }}
+            >
+              Ім'я
+              <input
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                placeholder="Роман Сушко"
+                required
+                minLength={2}
+                pattern="^[А-Яа-яІіЇїЄєҐґA-Za-z\s'-]{2,}$"
+                title="Ім'я має містити лише літери (мінімум 2 символи)"
+                style={{
+                  padding: "12px",
+                  border: "1px solid #dedbd4",
+                  borderRadius: "4px",
+                  outline: "none",
+                }}
+              />
+            </label>
+          )}
+
           <label
             style={{
               display: "flex",
@@ -64,6 +104,8 @@ export default function LoginPage() {
             Електронна пошта
             <input
               type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="mail@example.com"
               required
               style={{
@@ -86,7 +128,11 @@ export default function LoginPage() {
             Пароль
             <input
               type="password"
-              placeholder="••••••••"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Мінімум 6 символів"
+              minLength={6}
+              title="Пароль має містити щонайменше 6 символів"
               required
               style={{
                 padding: "12px",
@@ -97,8 +143,15 @@ export default function LoginPage() {
             />
           </label>
 
+          {error && (
+            <p style={{ color: "#e74c3c", fontSize: "14px", margin: 0 }}>
+              {error}
+            </p>
+          )}
+
           <button
             type="submit"
+            disabled={loading}
             style={{
               marginTop: "8px",
               padding: "12px",
@@ -110,9 +163,32 @@ export default function LoginPage() {
               fontWeight: "bold",
             }}
           >
-            Увійти
+            {loading
+              ? "Зачекайте..."
+              : isRegister
+                ? "Зареєструватися"
+                : "Увійти"}
           </button>
         </form>
+
+        <button
+          type="button"
+          onClick={() => setIsRegister((prev) => !prev)}
+          style={{
+            marginTop: "16px",
+            background: "none",
+            border: "none",
+            color: "#666",
+            fontSize: "14px",
+            cursor: "pointer",
+            padding: 0,
+            textDecoration: "underline",
+          }}
+        >
+          {isRegister
+            ? "Вже є акаунт? Увійти"
+            : "Немає акаунта? Зареєструватися"}
+        </button>
       </div>
     </div>
   );

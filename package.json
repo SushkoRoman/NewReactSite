@@ -8,16 +8,22 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest",
-    "prepare": "husky"
+    "prepare": "husky",
+    "server": "node server/index.js"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
     "@tabler/icons-react": "3.44.0",
+    "axios": "^1.21.0",
+    "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
-    "husky": "^9.1.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "mysql2": "^3.26.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-router": "8.1.0",
     "react-router-dom": "^7.18.5",
     "tailwind-merge": "^3.5.0"
   },
@@ -32,6 +38,7 @@
     "eslint": "^10.12.0",
     "eslint-plugin-react": "^7.37.5",
     "globals": "^17.13.0",
+    "husky": "^9.1.7",
     "prettier": "^3.9.9",
     "tailwindcss": "^4.2.4",
     "typescript-eslint": "^8.71.0",
