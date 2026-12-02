@@ -14,8 +14,12 @@ export default function ProductCard({ product, inCart, onAddToCart }) {
           <h3>{product.title}</h3>
           <p>{formatPrice(product.price)}</p>
         </div>
-        <button type="button" onClick={() => onAddToCart(product)}>
-          {inCart ? "У кошику" : "+"}
+        <button
+          type="button"
+          onClick={() => onAddToCart(product)}
+          title={inCart ? "У кошику" : "Додати в кошик"}
+        >
+          {inCart ? "✓" : "+"}
         </button>
       </div>
     </article>

@@ -4,13 +4,13 @@ import { useAuth } from "../hooks";
 
 export default function LoginPage() {
   const navigate = useNavigate();
-  const { login, error } = useAuth();
+  const { login, error, loading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-    if (login(email, password)) {
+    if (await login(email, password)) {
       navigate("/profile");
     }
   };
@@ -114,6 +114,7 @@ export default function LoginPage() {
 
           <button
             type="submit"
+            disabled={loading}
             style={{
               marginTop: "8px",
               padding: "12px",

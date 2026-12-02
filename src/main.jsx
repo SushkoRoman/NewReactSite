@@ -6,7 +6,7 @@ import "./global.css";
 import StorefrontShell from "./layouts/StorefrontShell";
 import HomePage from "./pages/HomePage/HomePage";
 import InspirationPage from "./pages/InspirationPage/InspirationPage";
-import { StoreCatalog } from "./components/storefront";
+import CatalogSection from "./components/CatalogSection/CatalogSection";
 import ProfilePage from "./pages/ProfilePage";
 import LoginPage from "./pages/LoginPage";
 import NotFoundPage from "./pages/NotFoundPage.jsx";
@@ -35,7 +35,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
           path="/catalog"
           element={
             <StorefrontShell>
-              <StoreCatalog />
+              <CatalogSection />
             </StorefrontShell>
           }
         />

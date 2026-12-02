@@ -2,35 +2,54 @@ import React from "react";
 import { Link, useLocation } from "react-router-dom";
 import Logo from "../Logo/Logo";
 import { useStorefront } from "../../layouts/StorefrontShell";
+import { useAuth } from "../../hooks";
 import styles from "../storefront.module.css";
 
 export default function Header() {
   const { cart, openCart } = useStorefront();
-  const { pathname } = useLocation();
-  const isHome = pathname === "/";
-  const savedUser = localStorage.getItem("superFurnUser") || "Роман Сушко";
+  const { user } = useAuth();
+  const { pathname, hash } = useLocation();
+  const isContacts = hash === "#contacts";
+
+  const scrollToContacts = () => {
+    const el = document.getElementById("contacts");
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
+    }
+  };
 
   return (
     <header className={styles["store-header"]}>
       <div className={styles["store-header-inner"]}>
         <Logo />
         <nav className={styles["store-nav"]} aria-label="Основна навігація">
-          <Link className={pathname === "/" ? styles.active : ""} to="/">
+          <Link
+            className={pathname === "/" && !isContacts ? styles.active : ""}
+            to="/"
+          >
             Головна
           </Link>
           <Link
-            className={pathname === "/catalog" ? styles.active : ""}
+            className={pathname === "/catalog" && !isContacts ? styles.active : ""}
             to="/catalog"
           >
             Каталог
           </Link>
           <Link
-            className={pathname === "/inspiration" ? styles.active : ""}
+            className={
+              pathname === "/inspiration" && !isContacts ? styles.active : ""
+            }
             to="/inspiration"
           >
             Ідеї для дому
           </Link>
-          <Link to={isHome ? "#contacts" : "/#contacts"}>Контакти</Link>
+          <Link
+            className={isContacts ? styles.active : ""}
+            to="#contacts"
+            onClick={scrollToContacts}
+          >
+            Контакти
+          </Link>
         </nav>
         <div className={styles["store-header-actions"]}>
           <button
@@ -41,8 +60,11 @@ export default function Header() {
           >
             Кошик <span>{cart.length}</span>
           </button>
-          <Link className={styles["store-account"]} to="/profile">
-            {savedUser}
+          <Link
+            className={styles["store-account"]}
+            to={user ? "/profile" : "/sign-in"}
+          >
+            {user || "Увійти"}
           </Link>
         </div>
       </div>

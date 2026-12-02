@@ -6,10 +6,10 @@ import React, {
   useState,
 } from "react";
 import { useLocation } from "react-router-dom";
-import axios from "axios";
 import Header from "../components/Header/Header";
 import Footer from "../components/Footer/Footer";
 import CartDrawer from "../components/CartDrawer/CartDrawer";
+import { useCreateOrder } from "../hooks";
 import styles from "../components/storefront.module.css";
 
 export const StoreContext = createContext(null);
@@ -29,7 +29,7 @@ export default function StorefrontShell({ children }) {
   const [checkout, setCheckout] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [orderTotal, setOrderTotal] = useState(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { createOrder, isSubmitting } = useCreateOrder();
   const location = useLocation();
 
   useEffect(() => {
@@ -56,6 +56,15 @@ export default function StorefrontShell({ children }) {
     setOrderPlaced(false);
   }, [location.pathname]);
 
+  useEffect(() => {
+    if (location.hash === "#contacts") {
+      const el = document.getElementById("contacts");
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth" });
+      }
+    }
+  }, [location.hash]);
+
   const value = useMemo(
     () => ({
       cart,
@@ -79,7 +88,6 @@ export default function StorefrontShell({ children }) {
 
   async function submitOrder(event) {
     event.preventDefault();
-    setIsSubmitting(true);
 
     const formData = new FormData(event.currentTarget);
     const orderData = {
@@ -96,20 +104,16 @@ export default function StorefrontShell({ children }) {
         id: item.id,
         title: item.title,
         price: item.price,
+        quantity: item.quantity || 1,
       })),
     };
 
-    try {
-      await axios.post("http://localhost:3001/orders", orderData);
-    } catch {
-      await new Promise((res) => setTimeout(res, 500));
-    }
+    await createOrder(orderData);
 
     setOrderTotal(total);
     setCart([]);
     setCheckout(false);
     setOrderPlaced(true);
-    setIsSubmitting(false);
   }
 
   return (
