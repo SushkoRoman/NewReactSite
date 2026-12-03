@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import axios from "axios";
 
-const AUTH_URL = "http://localhost:3001/api/auth";
+const AUTH_URL = import.meta.env.VITE_API_URL + "/api/auth";
 
 export function useAuth() {
   const [user, setUser] = useState(() => {

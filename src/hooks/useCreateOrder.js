@@ -1,7 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 
-const ORDERS_URL = "http://localhost:3001/api/orders";
+const ORDERS_URL = import.meta.env.VITE_API_URL + "/api/orders";
 
 export function useCreateOrder() {
   const [isSubmitting, setIsSubmitting] = useState(false);
