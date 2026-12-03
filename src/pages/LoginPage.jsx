@@ -1,13 +1,18 @@
-import React from "react";
-import { Link, useNavigate } from "react-router";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks";
 
 export default function LoginPage() {
   const navigate = useNavigate();
+  const { login, error, loading } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
 
-  const handleLogin = (e) => {
+  const handleLogin = async (e) => {
     e.preventDefault();
-
-    navigate("/profile");
+    if (await login(email, password)) {
+      navigate("/profile");
+    }
   };
 
   return (
@@ -64,6 +69,8 @@ export default function LoginPage() {
             Електронна пошта
             <input
               type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               placeholder="mail@example.com"
               required
               style={{
@@ -86,6 +93,8 @@ export default function LoginPage() {
             Пароль
             <input
               type="password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
               required
               style={{
@@ -97,8 +106,15 @@ export default function LoginPage() {
             />
           </label>
 
+          {error && (
+            <p style={{ color: "#e74c3c", fontSize: "14px", margin: 0 }}>
+              {error}
+            </p>
+          )}
+
           <button
             type="submit"
+            disabled={loading}
             style={{
               marginTop: "8px",
               padding: "12px",

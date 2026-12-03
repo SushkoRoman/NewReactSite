@@ -390,6 +390,8 @@
   color: #676963;
   font-size: 9px;
   letter-spacing: 0.06em;
+  border: 1px solid #dedbd4;
+  border-radius: 99px;
 }
 .product-info {
   display: flex;
