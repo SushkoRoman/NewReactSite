@@ -8,6 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "test": "vitest",
+    "test:coverage": "vitest run --coverage",
     "prepare": "husky",
     "server": "node server/index.js"
   },
@@ -30,18 +31,23 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@tailwindcss/vite": "^4.2.4",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
     "@types/node": "^24.2.1",
     "@types/react": "^19.2.14",
     "@types/react-dom": "^19.2.3",
     "@vitejs/plugin-react": "^4.7.0",
+    "@vitest/coverage-istanbul": "^2.1.9",
     "cypress": "^16.1.1",
     "eslint": "^10.12.0",
     "eslint-plugin-react": "^7.37.5",
     "globals": "^17.13.0",
     "husky": "^9.1.7",
+    "jsdom": "^29.1.1",
     "prettier": "^3.9.9",
     "tailwindcss": "^4.2.4",
     "typescript-eslint": "^8.71.0",
-    "vitest": "^4.1.5"
+    "vitest": "^2.1.9"
   }
 }

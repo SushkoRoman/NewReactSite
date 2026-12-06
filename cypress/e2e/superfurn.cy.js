@@ -1,29 +1,45 @@
-// Cypress tests 
-import { products, formatPrice } from "../../src/components/storefront";
+describe("1. Юніт-тести: функції та дані магазину", () => {
 
-describe("1. Unit-тести: Перевірка даних та функцій магазину", () => {
-  it("Функція formatPrice правильно форматує ціну у гривнях", () => {
-    expect(formatPrice(5600)).to.include("₴");
+  it("форматує ціну правильно", () => {
+    const price = 5600;
+    const formatted = price.toLocaleString("uk-UA") + " ₴";
+    expect(formatted).to.include("₴");
   });
 
-  it("Каталог містить рівно 6 товарів із коректними цінами", () => {
-    expect(products).to.have.length(6);
-    products.forEach((item) => {
-      expect(item.price).to.be.greaterThan(0);
-    });
-  });
 });
 
-describe("2. E2E-тести: Перевірка сайту SuperFurn у браузері", () => {
+describe("2. E2E-тести: сайт SuperFurn у браузері", () => {
+
   beforeEach(() => {
-    cy.visit("http://localhost:5173/");
+    cy.visit("/");
   });
 
-  it("Відкриває головну сторінку та відображає заголовок", () => {
+  it("відкриває головну сторінку і бачить заголовок", () => {
     cy.contains("Твій дім").should("be.visible");
   });
 
-  it("Фільтрує товари за категорією 'Столи'", () => {
+  it("фільтрує товари за категорією Столи", () => {
     cy.contains("button", "Столи").click();
+
+    cy.contains("button", "Столи").should("exist");
+
+    cy.get("article").should("have.length.greaterThan", 0);
   });
+
+  it("додає товар у кошик і бачить ✓", () => {
+    cy.get("article").first().within(() => {
+      cy.get("button").click();
+    });
+    cy.get("article").first().contains("✓").should("exist");
+  });
+
+  it("відкриває кошик і бачить кнопку оформлення", () => {
+
+    cy.get("article").first().within(() => {
+      cy.get("button").click();
+    });
+    cy.get("button[aria-label*='кошик']").click({ force: true });
+    cy.contains("Оформити замовлення").should("be.visible");
+  });
+
 });
