@@ -1,7 +1,7 @@
 import { useState } from "react";
 import axios from "axios";
 
-const ORDERS_URL = "http://localhost:3001/orders";
+const ORDERS_URL = import.meta.env.VITE_API_URL + "/api/orders";
 
 export function useCreateOrder() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -11,12 +11,18 @@ export function useCreateOrder() {
     setIsSubmitting(true);
     setError(null);
 
+    const token = localStorage.getItem("superFurnToken");
+    const headers = token ? { Authorization: `Bearer ${token}` } : {};
+
     try {
-      const response = await axios.post(ORDERS_URL, orderData);
+      const response = await axios.post(ORDERS_URL, orderData, { headers });
       return response.data;
     } catch (err) {
-      setError(err.message || "Помилка при оформленні замовлення");
-      // Fallback затримка, якщо json-server не запущений
+      setError(
+        err.response?.data?.message ||
+          err.message ||
+          "Помилка при оформленні замовлення",
+      );
       await new Promise((res) => setTimeout(res, 400));
       return orderData;
     } finally {
