@@ -47,9 +47,7 @@ export function useAuth() {
       saveSession(response.data.user.email, response.data.token);
       return true;
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Помилка підключення до сервера",
-      );
+      setError(err.response?.data?.message || "Помилка підключення до сервера");
       return false;
     } finally {
       setLoading(false);
@@ -73,9 +71,7 @@ export function useAuth() {
       saveSession(response.data.user.email, response.data.token);
       return true;
     } catch (err) {
-      setError(
-        err.response?.data?.message || "Помилка підключення до сервера",
-      );
+      setError(err.response?.data?.message || "Помилка підключення до сервера");
       return false;
     } finally {
       setLoading(false);
