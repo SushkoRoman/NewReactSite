@@ -42,3 +42,5 @@ learnings.md
 .vercel/
 .agent-native/
 data/*.lock
+cypress/screenshots/
+cypress/videos/
