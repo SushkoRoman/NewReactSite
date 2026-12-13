@@ -30,7 +30,9 @@ export default function Header() {
             Головна
           </Link>
           <Link
-            className={pathname === "/catalog" && !isContacts ? styles.active : ""}
+            className={
+              pathname === "/catalog" && !isContacts ? styles.active : ""
+            }
             to="/catalog"
           >
             Каталог
