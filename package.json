@@ -9,8 +9,11 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:coverage": "vitest run --coverage",
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
     "prepare": "husky",
-    "server": "node server/index.js"
+    "server": "node server/index.js",
+    "server:test": "node -e \"process.env.DB_NAME='superfurn_test'; import('./server/index.js');\""
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.8",
@@ -25,12 +28,10 @@
     "mysql2": "^3.26.0",
     "react": "^19.2.7",
     "react-dom": "^19.2.7",
-    "react-router-dom": "^7.18.5",
-    "tailwind-merge": "^3.5.0"
+    "react-router-dom": "^7.18.5"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@tailwindcss/vite": "^4.2.4",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
@@ -46,7 +47,6 @@
     "husky": "^9.1.7",
     "jsdom": "^29.1.1",
     "prettier": "^3.9.9",
-    "tailwindcss": "^4.2.4",
     "typescript-eslint": "^8.71.0",
     "vitest": "^2.1.9"
   }
