@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "test": "vitest",
     "test:coverage": "vitest run --coverage",
-    "cy:open": "cypress open",
+    "cy:open": "cypress open && node -e \"import('./cypress.config.js').then(m => m.dropTestDatabase())\"",
     "cy:run": "cypress run",
     "prepare": "husky",
     "server": "node server/index.js",
