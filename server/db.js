@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import mysql from "mysql2/promise";
 import dotenv from "dotenv";
 
@@ -9,7 +10,14 @@ const dbConfig = {
   user: process.env.DB_USER || "root",
   password: process.env.DB_PASSWORD || "",
   ...(process.env.DB_SSL === "true"
-    ? { ssl: { rejectUnauthorized: false } }
+    ? {
+        ssl: {
+          rejectUnauthorized: true,
+          ...(process.env.DB_SSL_CA
+            ? { ca: readFileSync(process.env.DB_SSL_CA, "utf8") }
+            : {}),
+        },
+      }
     : {}),
 };
 
